@@ -2,6 +2,16 @@ components {
   id: "object"
   component: "/main/objects/object.script"
   properties {
+    id: "min_speed"
+    value: "90.0"
+    type: PROPERTY_TYPE_NUMBER
+  }
+  properties {
+    id: "max_speed"
+    value: "110.0"
+    type: PROPERTY_TYPE_NUMBER
+  }
+  properties {
     id: "owner_id"
     value: "2.0"
     type: PROPERTY_TYPE_NUMBER
