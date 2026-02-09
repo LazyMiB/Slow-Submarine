@@ -1,0 +1,27 @@
+local HEIGHT = sys.get_config("display.height")
+local SHOW = hash("show")
+
+go.property("duration", 1.0)
+go.property("opacity", 0.5)
+go.property("height", 400)
+
+function init(self)
+	go.set("/sonar#sprite", "tint.w", 0.0)
+end
+
+function on_message(self, message_id, message, sender)
+	if message_id == SHOW then
+		if go.get("/sonar#sprite", "tint.w") == 0.0 then
+			local pos = go.get_position()
+			if message.down then
+				sprite.set_vflip("/sonar#sprite", true)
+				pos.y = -((HEIGHT - self.height) / 2)
+			else
+				sprite.set_vflip("/sonar#sprite", false)
+				pos.y = (HEIGHT - self.height) / 2
+			end
+			go.set_position(pos)
+			go.animate("/sonar#sprite", "tint.w", go.PLAYBACK_ONCE_PINGPONG, self.opacity, go.EASING_LINEAR, self.duration)
+		end
+	end
+end

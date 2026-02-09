@@ -1,0 +1,111 @@
+script: "/main/hud/conrol.gui_script"
+fonts {
+  name: "NotoSefir"
+  font: "/assets/fonts/NotoSefir.font"
+}
+nodes {
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  type: TYPE_BOX
+  id: "root"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+  visible: false
+}
+nodes {
+  position {
+    x: 67.0
+    y: 134.0
+  }
+  type: TYPE_TEMPLATE
+  id: "up"
+  parent: "root"
+  inherit_alpha: true
+  template: "/main/hud/button.gui"
+}
+nodes {
+  type: TYPE_BOX
+  id: "up/button"
+  parent: "up"
+  template_node_child: true
+}
+nodes {
+  position {
+    x: 67.0
+    y: 59.0
+  }
+  type: TYPE_TEMPLATE
+  id: "down"
+  parent: "root"
+  inherit_alpha: true
+  template: "/main/hud/button.gui"
+}
+nodes {
+  type: TYPE_BOX
+  texture: "button/down"
+  id: "down/button"
+  parent: "down"
+  overridden_fields: 9
+  template_node_child: true
+}
+nodes {
+  type: TYPE_TEMPLATE
+  id: "sonar"
+  parent: "root"
+  inherit_alpha: true
+  template: "/main/hud/button.gui"
+}
+nodes {
+  position {
+    x: 567.0
+    y: 73.0
+  }
+  type: TYPE_BOX
+  texture: "button/sonar"
+  id: "sonar/button"
+  parent: "sonar"
+  overridden_fields: 1
+  overridden_fields: 9
+  template_node_child: true
+}
+nodes {
+  position {
+    x: 479.0
+    y: 73.0
+  }
+  type: TYPE_TEMPLATE
+  id: "pause"
+  parent: "root"
+  inherit_alpha: true
+  template: "/main/hud/button.gui"
+}
+nodes {
+  type: TYPE_BOX
+  texture: "button/pause"
+  id: "pause/button"
+  parent: "pause"
+  overridden_fields: 9
+  template_node_child: true
+}
+nodes {
+  position {
+    x: 20.0
+    y: 460.0
+  }
+  size {
+    x: 600.0
+    y: 30.0
+  }
+  type: TYPE_TEXT
+  text: "Score: 0"
+  font: "NotoSefir"
+  id: "score"
+  pivot: PIVOT_W
+  parent: "root"
+  inherit_alpha: true
+  shadow_alpha: 0.06
+}
+material: "/builtins/materials/gui.material"
+adjust_reference: ADJUST_REFERENCE_PARENT

@@ -1,0 +1,17 @@
+animations {
+  id: "reef"
+  images {
+    image: "/assets/sprites/reef.png"
+  }
+  playback: PLAYBACK_NONE
+  fps: 0
+}
+animations {
+  id: "sonar"
+  images {
+    image: "/assets/sprites/reef-sonar.png"
+  }
+  playback: PLAYBACK_NONE
+  fps: 0
+}
+extrude_borders: 2

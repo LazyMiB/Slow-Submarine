@@ -1,0 +1,32 @@
+local WIDTH = sys.get_config("display.width")
+
+go.property("min_speed", 100)
+go.property("max_speed", 100)
+go.property("width", 16)
+go.property("owner_id", 1)
+go.property("reverse", false)
+
+function init(self)
+	self.min_x = -(WIDTH / 2) - self.width
+	self.max_x = WIDTH / 2 + self.width
+	local pos = go.get_position()
+	if self.reverse and pos.x >= self.max_x then
+		pos.x = -(WIDTH / 2) - self.width
+		go.set_position(pos)
+	end
+	self.speed = math.random(self.min_speed, self.max_speed)
+end
+
+function update(self, dt)
+	local pos = go.get_position()
+	if self.reverse then
+		pos.x = pos.x + self.speed * dt
+	else
+		pos.x = pos.x - self.speed * dt
+	end
+	if pos.x <= self.min_x or pos.x >= self.max_x then
+		msg.post("/factory_" .. tostring(self.owner_id), "despawn")
+		go.delete(go.get_id(), true)
+	end
+	go.set_position(pos)
+end

@@ -1,0 +1,44 @@
+[bootstrap]
+main_collection = /main/main.collectionc
+
+[script]
+shared_state = 1
+
+[display]
+width = 640
+height = 480
+
+[android]
+input_method = HiddenInputField
+package = lazymib.slowsubmarine
+app_icon_36x36 = /assets/sprites/button/sonar.png
+
+[physics]
+gravity_y = -1000.0
+scale = 0.01
+
+[html5]
+scale_mode = stretch
+cssfile = /builtins/manifests/web/dark_theme.css
+
+[project]
+title = Slow Submarine
+developer = LazyMiB
+dependencies#0 = https://github.com/britzl/defold-orthographic/archive/refs/tags/3.4.1.zip
+
+[native_extension]
+app_manifest = /game.appmanifest
+
+[osx]
+bundle_identifier = lazymib.slowsubmarine
+bundle_name = Slow Submarine
+
+[windows]
+app_icon = /assets/images/sonar.ico
+
+[ios]
+app_icon_76x76 = /assets/sprites/button/sonar.png
+bundle_identifier = lazymib.slowsubmarine
+bundle_name = Slow Submarine
+bundle_version = 1
+

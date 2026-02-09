@@ -1,0 +1,51 @@
+local WIDTH = sys.get_config("display.width")
+
+local COLLISION = hash("collision_response")
+local PAUSE = hash("pause")
+local UNPAUSE = hash("unpause")
+
+go.property("speed", 100)
+go.property("width", 128)
+
+function init(self)
+	self.min_x = -(WIDTH / 2) - self.width
+	self.max_x = WIDTH / 2 + self.width
+	self.passed_x = -self.width
+	self.collide = false
+	self.scored = false
+	self.paused = false
+	local pos = go.get_position()
+	if pos.y < 0 then
+		go.set_rotation(vmath.quat_rotation_z(180 * math.pi / 180))
+	end
+end
+
+function update(self, dt)
+	if self.paused then return end
+	local pos = go.get_position()
+	pos.x = pos.x - self.speed * dt
+	if not self.collide and not self.scored and pos.x <= self.passed_x then
+		msg.post("/hud#control", "score_up")
+		self.scored = true
+	end
+	if pos.x <= self.min_x then
+		if not self.collide then
+			msg.post("/reef#reef_factory", "spawn")
+		end
+		go.delete(go.get_id(), true)
+	end
+	go.set_position(pos)
+end
+
+function on_message(self, message_id, message, sender)
+	if message_id == COLLISION then
+		if not self.collide then
+			msg.post("/submarine#submarine1", "hit")
+		end
+		self.collide = true
+	elseif message_id == PAUSE then
+		self.paused = true
+	elseif message_id == UNPAUSE then
+		self.paused = false
+	end
+end

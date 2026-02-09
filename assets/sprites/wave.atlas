@@ -1,0 +1,9 @@
+animations {
+  id: "anim"
+  images {
+    image: "/assets/sprites/wave.png"
+  }
+  playback: PLAYBACK_NONE
+  fps: 0
+}
+extrude_borders: 2

@@ -1,0 +1,57 @@
+local button = require("main/hud/button")
+
+local MIN_X = 320
+local SPEED = 800
+local OPACITY = 0.9
+
+local SHOW = hash("show")
+local START = hash("start")
+
+local function replay(self)
+	self.is_show = false
+	gui.set_position(gui.get_node("root"), self.init_pos)
+	gui.set_enabled(gui.get_node("root"), false)
+	msg.post("/reef#reef_factory", "reset")
+	msg.post("/hud#control", "reset_score")
+	msg.post("/submarine#submarine1", "respawn")
+end
+
+function init(self)
+	self.move = false
+	self.is_show = false
+	self.init_pos = gui.get_position(gui.get_node("root"))
+	gui.set_color(gui.get_node("pane/pane"), vmath.vector4(1, 1, 1, OPACITY))
+	msg.post(".", "acquire_input_focus")
+end
+
+function update(self, dt)
+	if self.move then
+		local pos = gui.get_position(gui.get_node("root"))
+		pos.x = pos.x - SPEED * dt
+		if pos.x < MIN_X then
+			pos.x = MIN_X
+			self.move = false
+		end
+		gui.set_position(gui.get_node("root"), pos)
+	end
+end
+
+function on_message(self, message_id, message, sender)
+	if message_id == SHOW then
+		self.move = true
+		self.is_show = true
+		gui.set_text(gui.get_node("score"), "Score: " .. tonumber(message.score))
+		gui.set_enabled(gui.get_node("root"), true)
+	end
+end
+
+function on_input(self, action_id, action)
+	if action_id == START and self.is_show then
+		replay(self)
+	end
+	if not action.x or not action.y then return end
+	button.input("replay", action_id, action, function(is_pressed)
+		replay(self)
+		msg.post("/sounds#sounds", "play", { name = "click" })
+	end)
+end

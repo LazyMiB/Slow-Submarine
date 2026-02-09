@@ -1,0 +1,19 @@
+local PLAY = hash("play")
+local MUTE = hash("mute")
+local UNMUTE = hash("unmute")
+
+function init(self)
+	self.enabled = true
+end
+
+function on_message(self, message_id, message, sender)
+	if message_id == PLAY then
+		if self.enabled then
+			sound.play("/sounds#" .. message.name)
+		end
+	elseif message_id == MUTE then
+		self.enabled = false
+	elseif message_id == UNMUTE then
+		self.enabled = true
+	end
+end

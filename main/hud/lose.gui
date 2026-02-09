@@ -1,0 +1,71 @@
+script: "/main/hud/lose.gui_script"
+fonts {
+  name: "NotoSefir"
+  font: "/assets/fonts/NotoSefir.font"
+}
+nodes {
+  position {
+    x: 800.0
+    y: 250.0
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  type: TYPE_BOX
+  id: "root"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+  enabled: false
+  visible: false
+}
+nodes {
+  type: TYPE_TEMPLATE
+  id: "pane"
+  parent: "root"
+  inherit_alpha: true
+  template: "/main/hud/pane.gui"
+}
+nodes {
+  type: TYPE_BOX
+  id: "pane/pane"
+  parent: "pane"
+  template_node_child: true
+}
+nodes {
+  type: TYPE_TEMPLATE
+  id: "replay"
+  parent: "root"
+  inherit_alpha: true
+  template: "/main/hud/button.gui"
+}
+nodes {
+  type: TYPE_BOX
+  texture: "button/replay"
+  id: "replay/button"
+  parent: "replay"
+  overridden_fields: 9
+  template_node_child: true
+}
+nodes {
+  position {
+    y: -110.0
+  }
+  size {
+    x: 280.0
+    y: 30.0
+  }
+  color {
+    x: 0.0
+    y: 0.0
+    z: 0.0
+  }
+  type: TYPE_TEXT
+  text: "Score: 0"
+  font: "NotoSefir"
+  id: "score"
+  parent: "root"
+  inherit_alpha: true
+}
+material: "/builtins/materials/gui.material"
+adjust_reference: ADJUST_REFERENCE_PARENT

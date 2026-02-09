@@ -1,0 +1,121 @@
+local button = require("main/hud/button")
+local anim = require("main/hud/anim")
+
+local OPACITY = 0.5
+
+local HIDE_SONAR = hash("hide_sonar")
+local SHOW_SONAR = hash("show_sonar")
+local HIDE = hash("hide")
+local SHOW_LOSE = hash("show_lose")
+local SHOW = hash("show")
+local SCORE_UP = hash("score_up")
+local RESET_SCORE = hash("reset_score")
+local PAUSE = hash("pause")
+local UNPAUSE = hash("unpause")
+
+local function pause_game(self, state)
+	if state then
+		msg.post("/reef#reef_factory", "pause")
+		msg.post("/submarine#submarine1", "pause")
+		msg.post(".", HIDE)
+	else
+		msg.post("/reef#reef_factory", "unpause")
+		msg.post("/submarine#submarine1", "unpause")
+		msg.post(".", SHOW)
+	end
+end
+
+local function animate_hud()
+	anim.animate("up/button", anim.FAST_D)
+	anim.animate("down/button", anim.FAST_D)
+	anim.animate("sonar/button", anim.MEDIUM_D)
+	anim.animate("pause/button", anim.SLOW_D)
+	anim.animate("score", anim.DEFAULT_D)
+end
+
+function init(self)
+	self.score = 0
+	self.is_show = true
+	self.pause_btn = button:new("pause", false, false)
+	self.up_btn = button:new("up", false, false)
+	self.down_btn = button:new("down", false, false)
+	self.sonar_btn = button:new("sonar", false, false)
+	gui.set_color(gui.get_node("up/button"), vmath.vector4(1, 1, 1, OPACITY))
+	gui.set_color(gui.get_node("down/button"), vmath.vector4(1, 1, 1, OPACITY))
+	gui.set_color(gui.get_node("sonar/button"), vmath.vector4(1, 1, 1, OPACITY))
+	gui.set_color(gui.get_node("pause/button"), vmath.vector4(1, 1, 1, OPACITY))
+	gui.set_color(gui.get_node("score"), vmath.vector4(1, 1, 1, OPACITY))
+	animate_hud()
+	msg.post(".", "acquire_input_focus")
+end
+
+function on_message(self, message_id, message, sender)
+	if message_id == HIDE_SONAR then
+		gui.set_enabled(gui.get_node("sonar/button"), false)
+	elseif message_id == SHOW_SONAR then
+		gui.set_enabled(gui.get_node("sonar/button"), true)
+		-- anim.animate("sonar/button", anim.DEFAULT_D)
+		-- anim.animate("score", anim.DEFAULT_D)
+	elseif message_id == HIDE then
+		gui.set_enabled(gui.get_node("root"), false)
+		self.is_show = false
+	elseif message_id == SHOW_LOSE then
+		msg.post("/lose#lose", "show", { score = self.score })
+	elseif message_id == SHOW then
+		gui.set_enabled(gui.get_node("root"), true)
+		self.is_show = true
+	elseif message_id == SCORE_UP then
+		self.score = self.score + 1
+		gui.set_text(gui.get_node("score"), "Score: " .. tostring(self.score))
+		msg.post("/pause#pause", "score", { score = self.score })
+		msg.post("/sounds#sounds", "play", { name = "score_up" })
+	elseif message_id == RESET_SCORE then
+		self.score = 0
+		gui.set_text(gui.get_node("score"), "Score: 0")
+	elseif message_id == PAUSE then
+		pause_game(self, true)
+	elseif message_id == UNPAUSE then
+		pause_game(self, false)
+	end
+end
+
+function on_input(self, action_id, action)
+	if not self.is_show then return end
+	if action_id == PAUSE then
+		pause_game(self, true)
+		msg.post("/pause#pause", "show")
+	end
+	if not action.x or not action.y then return end
+	-- also, here must be multitouch implementation, but I'm so tired :(
+	self.pause_btn:self_input("pause", action_id, action, function(is_pressed)
+		pause_game(self, true)
+		msg.post("/pause#pause", "show")
+	end)
+	self.up_btn:self_input("up", action_id, action, function(is_pressed)
+		msg.post("/submarine#submarine1", "input", {
+			action_id = hash("up"),
+			action = {
+				pressed = is_pressed,
+				released = not is_pressed
+			}
+		})
+	end)
+	self.down_btn:self_input("down", action_id, action, function(is_pressed)
+		msg.post("/submarine#submarine1", "input", {
+			action_id = hash("down"),
+			action = {
+				pressed = is_pressed,
+				released = not is_pressed
+			}
+		})
+	end)
+	self.sonar_btn:self_input("sonar", action_id, action, function(is_pressed)
+		msg.post("/submarine#submarine1", "input", {
+			action_id = hash("action"),
+			action = {
+				pressed = is_pressed,
+				released = not is_pressed
+			}
+		})
+	end)
+end

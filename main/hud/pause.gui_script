@@ -1,0 +1,99 @@
+local button = require("main/hud/button")
+local anim = require("main/hud/anim")
+
+local OPACITY = 0.9
+local MIN_X = -160
+local SPEED = 800
+
+local SHOW = hash("show")
+local HIDE = hash("hide")
+local START = hash("start")
+local SCORE = hash("score")
+
+local function animate()
+	anim.animate("pane/pane", anim.MEDIUM_D)
+	anim.animate("play/button", anim.DEFAULT_D)
+	anim.animate("music/button", anim.MEDIUM_D)
+	anim.animate("sounds/button", anim.MEDIUM_D)
+	anim.animate("score", anim.FAST_D)
+	anim.animate("music_text", anim.FAST_D)
+	anim.animate("sounds_text", anim.FAST_D)
+end
+
+function init(self)
+	self.move = false
+	self.is_show = true
+	self.init_pos = gui.get_position(gui.get_node("root"))
+	self.sounds_btn = button:new("sounds", true, true)
+	self.music_btn = button:new("music", true, true)
+	gui.set_color(gui.get_node("pane/pane"), vmath.vector4(1, 1, 1, OPACITY))
+	msg.post("/hud#control", "pause")
+	animate()
+	msg.post(".", "acquire_input_focus")
+	msg.post("/music#music", "play") -- start bg music
+end
+
+function update(self, dt)
+	if self.move then
+		local pos = gui.get_position(gui.get_node("root"))
+		pos.x = pos.x - SPEED * dt
+		if pos.x < MIN_X then
+			pos.x = MIN_X
+			self.move = false
+			gui.set_enabled(gui.get_node("root"), false)
+		end
+		gui.set_position(gui.get_node("root"), pos)
+	end
+end
+
+function on_message(self, message_id, message, sender)
+	if message_id == SHOW then
+		self.is_show = true
+		self.move = false
+		gui.set_position(gui.get_node("root"), self.init_pos)
+		gui.set_enabled(gui.get_node("root"), true)
+		animate()
+		msg.post("/sounds#sounds", "play", { name = "pause" })
+	elseif message_id == HIDE then
+		self.is_show = false
+		self.move = true
+	elseif message_id == START then
+		msg.post("/hud#control", "unpause")
+	elseif message_id == SCORE then
+		gui.set_text(gui.get_node("score"), "Score: " .. tostring(message.score))
+	end
+end
+
+function on_input(self, action_id, action)
+	if not self.is_show then return end
+	if action_id == START then
+		msg.post(".", HIDE)
+		msg.post(".", START)
+	end
+	if not action.x or not action.y then return end
+	button.input("play", action_id, action, function(is_pressed)
+		msg.post(".", HIDE)
+		msg.post(".", START)
+		msg.post("/sounds#sounds", "play", { name = "click" })
+	end)
+	self.sounds_btn:self_input("sounds", action_id, action, function(is_pressed)
+		if self.sounds_btn:is_checked() then
+			msg.post("/sounds#sounds", "unmute")
+		else
+			msg.post("/sounds#sounds", "mute")
+		end
+		if action.pressed then
+			msg.post("/sounds#sounds", "play", { name = "click" })
+		end
+	end)
+	self.music_btn:self_input("music", action_id, action, function(is_pressed)
+		if self.music_btn:is_checked() then
+			msg.post("/music#music", "unmute")
+		else
+			msg.post("/music#music", "mute")
+		end
+		if action.pressed then
+			msg.post("/sounds#sounds", "play", { name = "click" })
+		end
+	end)
+end

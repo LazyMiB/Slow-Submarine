@@ -1,0 +1,17 @@
+animations {
+  id: "one"
+  images {
+    image: "/assets/sprites/seaweed/seaweed1.png"
+  }
+  playback: PLAYBACK_NONE
+  fps: 0
+}
+animations {
+  id: "two"
+  images {
+    image: "/assets/sprites/seaweed/seaweed2.png"
+  }
+  playback: PLAYBACK_NONE
+  fps: 0
+}
+extrude_borders: 2

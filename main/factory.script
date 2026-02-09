@@ -1,0 +1,57 @@
+local WIDTH = sys.get_config("display.width")
+local HEIGHT = sys.get_config("display.height")
+local SPAWN = hash("spawn")
+local DESPAWN = hash("despawn")
+
+go.property("count", 10)
+go.property("on_ground", false)
+go.property("width", 16)
+go.property("height", 16)
+
+local function spawn(self)
+	if self.current_count >= self.count then return end
+	local x = WIDTH / 2 + self.width
+	local y = 0
+	if self.on_ground then
+		y = -((HEIGHT - self.height) / 2)
+	else
+		y = math.random(-((HEIGHT - self.height) / 2), (HEIGHT - self.height) / 2)
+	end
+	local pos = vmath.vector3(x, y, 0)
+	factory.create("#factory", pos)
+end
+
+function init(self)
+	self.current_count = 0
+	math.randomseed(os.time())
+	for i = 1, self.count do
+		local x = math.random(-((WIDTH - self.width) / 2), (WIDTH - self.width) / 2)
+		local y = 0
+		if self.on_ground then
+			y = -((HEIGHT - self.height) / 2)
+		else
+			y = math.random(-((HEIGHT - self.height) / 2), (HEIGHT - self.height) / 2)
+		end
+		local pos = vmath.vector3(x, y, 0)
+		factory.create("#factory", pos)
+		self.current_count = self.current_count + 1
+	end
+end
+
+function update(self, dt)
+	msg.post(".", SPAWN)
+end
+
+function on_message(self, message_id, message, sender)
+	if message_id == SPAWN then
+		if self.current_count < self.count then
+			spawn(self)
+			self.current_count = self.current_count + 1
+		end
+	elseif message_id == DESPAWN then
+		self.current_count = self.current_count - 1
+		if self.current_count < 0 then
+			self.current_count = 0
+		end
+	end
+end

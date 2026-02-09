@@ -1,0 +1,113 @@
+local WIDTH = sys.get_config("display.width")
+local HEIGHT = sys.get_config("display.height")
+local SPAWN = hash("spawn")
+local PAUSE = hash("pause")
+local UNPAUSE = hash("unpause")
+local RESET = hash("reset")
+
+go.property("min_delay", 1.0)
+go.property("max_delay", 2.0)
+go.property("width", 128)
+go.property("height", 400)
+go.property("chance_factor", 0.2)
+
+local function spawn(self)
+	if self.reef then return end
+	local x = WIDTH / 2 + self.width / 2
+	local y = 0
+	if self.down then
+		y = -((HEIGHT - self.height) / 2)
+	else
+		y = (HEIGHT - self.height) / 2
+	end
+	local pos = vmath.vector3(x, y, 0)
+	self.reef = factory.create("#factory", pos)
+	self.time_remaining = 0
+	self.timer = nil
+end
+
+local function preset_reef(self, set_delay)
+	if set_delay then
+		self.delay = math.random(self.min_delay, self.max_delay)
+	end
+	if self.timer then
+		timer.cancel(self.timer)
+	end
+	local old_down = self.down
+	self.down = false
+	if math.random() < self.chance then
+		self.down = true
+	end
+	if old_down == self.down then
+		if old_down then
+			self.chance = self.chance - self.chance_factor
+			if self.chance < 0 then
+				self.chance = 0
+			end
+		else
+			self.chance = self.chance + self.chance_factor
+			if self.chance < 1 then
+				self.chance = 1
+			end
+		end
+	else
+		self.chance = 0.5
+	end
+	self.timer = timer.delay(self.delay, false, function() spawn(self) end)
+	self.started = os.time()
+	msg.post("/submarine#submarine1", "reef", { started = self.started, delay = self.delay, down = self.down })
+end
+
+function init(self)
+	math.randomseed(os.time())
+	self.down = false
+	self.chance = 0.5
+	self.delay = 0
+	self.started = 0
+	self.timer = nil
+	self.reef = nil
+	self.time_remaining = 0
+	preset_reef(self, true)
+end
+
+function on_message(self, message_id, message, sender)
+	if message_id == SPAWN then
+		self.reef = nil
+		self.time_remaining = 0
+		preset_reef(self, true)
+	elseif message_id == RESET then
+		if self.reef then
+			go.delete(self.reef, true)
+			self.reef = nil
+		end
+		if self.timer then
+			timer.cancel(self.timer)
+			self.timer = nil
+		end
+		preset_reef(self, true)
+	elseif message_id == PAUSE then
+		if self.timer then
+			timer.cancel(self.timer)
+			local info = timer.get_info(self.timer)
+			if info then
+				self.time_remaining = info.time_remaining
+				self.timer = nil
+			end
+		end
+		if self.reef then
+			msg.post(self.reef, "pause")
+		end
+	elseif message_id == UNPAUSE then
+		if self.reef then
+			msg.post(self.reef, "unpause")
+		else
+			if self.reef then
+				self.delay = self.time_remaining
+				self.time_remaining = 0
+				preset_reef(self, false)
+			else
+				preset_reef(self, true)
+			end
+		end
+	end
+end

@@ -1,0 +1,17 @@
+fonts {
+  name: "NotoSefir"
+  font: "/assets/fonts/NotoSefir.font"
+}
+textures {
+  name: "button"
+  texture: "/assets/sprites/button/button.atlas"
+}
+nodes {
+  type: TYPE_BOX
+  texture: "button/up"
+  id: "button"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+}
+material: "/builtins/materials/gui.material"
+adjust_reference: ADJUST_REFERENCE_PARENT

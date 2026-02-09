@@ -1,0 +1,39 @@
+local RUN = hash("run")
+
+go.property("speed", 150)
+go.property("speed_scale", 4)
+go.property("lifetime", 3)
+
+function init(self)
+	self.init_pos = go.get_position()
+	self.init_scale = go.get_scale()
+	self.life = 0
+	self.move = false
+	go.set("/wave#sprite", "tint.w", 0.0)
+end
+
+function update(self, dt)
+	if self.move then
+		local pos = go.get_position()
+		pos.x = pos.x + self.speed * dt
+		go.set_position(pos)
+		local scale = go.get_scale()
+		scale.x = scale.x + self.speed_scale * dt
+		scale.y = scale.y + self.speed_scale * dt
+		go.set_scale(scale)
+	end
+end
+
+function on_message(self, message_id, message, sender)
+	if message_id == RUN then
+		go.set_position(self.init_pos)
+		go.set_scale(self.init_scale)
+		go.animate("/wave#sprite", "tint.w", go.PLAYBACK_ONCE_BACKWARD, 1, go.EASING_LINEAR, self.lifetime)
+		self.move = true
+		timer.delay(self.lifetime, false, function()
+			msg.post("/sonar#reef_sonar", "show", message)
+			self.move = false
+		end)
+		msg.post("/sounds#sounds", "play", { name = "sonar" })
+	end
+end

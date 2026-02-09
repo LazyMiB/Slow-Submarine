@@ -1,0 +1,81 @@
+animations {
+  id: "check-off"
+  images {
+    image: "/assets/sprites/button/check-off.png"
+  }
+  playback: PLAYBACK_NONE
+  fps: 0
+}
+animations {
+  id: "check-on"
+  images {
+    image: "/assets/sprites/button/check-on.png"
+  }
+  playback: PLAYBACK_NONE
+  fps: 0
+}
+animations {
+  id: "down"
+  images {
+    image: "/assets/sprites/button/down.png"
+  }
+  playback: PLAYBACK_NONE
+  fps: 0
+}
+animations {
+  id: "up"
+  images {
+    image: "/assets/sprites/button/up.png"
+  }
+  playback: PLAYBACK_NONE
+  fps: 0
+}
+animations {
+  id: "menu"
+  images {
+    image: "/assets/sprites/button/menu.png"
+  }
+  playback: PLAYBACK_NONE
+  fps: 0
+}
+animations {
+  id: "pause"
+  images {
+    image: "/assets/sprites/button/pause.png"
+  }
+  playback: PLAYBACK_NONE
+  fps: 0
+}
+animations {
+  id: "play"
+  images {
+    image: "/assets/sprites/button/play.png"
+  }
+  playback: PLAYBACK_NONE
+  fps: 0
+}
+animations {
+  id: "replay"
+  images {
+    image: "/assets/sprites/button/replay.png"
+  }
+  playback: PLAYBACK_NONE
+  fps: 0
+}
+animations {
+  id: "sonar"
+  images {
+    image: "/assets/sprites/button/sonar.png"
+  }
+  playback: PLAYBACK_NONE
+  fps: 0
+}
+animations {
+  id: "empty"
+  images {
+    image: "/assets/sprites/button/empty.png"
+  }
+  playback: PLAYBACK_NONE
+  fps: 0
+}
+extrude_borders: 2

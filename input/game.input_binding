@@ -1,0 +1,76 @@
+key_trigger {
+  input: KEY_W
+  action: "up"
+}
+key_trigger {
+  input: KEY_S
+  action: "down"
+}
+key_trigger {
+  input: KEY_ESC
+  action: "pause"
+}
+key_trigger {
+  input: KEY_P
+  action: "pause"
+}
+key_trigger {
+  input: KEY_E
+  action: "action"
+}
+key_trigger {
+  input: KEY_SPACE
+  action: "start"
+}
+key_trigger {
+  input: KEY_UP
+  action: "up"
+}
+key_trigger {
+  input: KEY_PAUSE
+  action: "pause"
+}
+key_trigger {
+  input: KEY_DOWN
+  action: "down"
+}
+key_trigger {
+  input: KEY_C
+  action: "action"
+}
+key_trigger {
+  input: KEY_R
+  action: "start"
+}
+key_trigger {
+  input: KEY_Z
+  action: "start"
+}
+mouse_trigger {
+  input: MOUSE_BUTTON_LEFT
+  action: "mouse_btn_left"
+}
+gamepad_trigger {
+  input: GAMEPAD_LPAD_DOWN
+  action: "down"
+}
+gamepad_trigger {
+  input: GAMEPAD_LPAD_UP
+  action: "up"
+}
+gamepad_trigger {
+  input: GAMEPAD_START
+  action: "start"
+}
+gamepad_trigger {
+  input: GAMEPAD_BACK
+  action: "pause"
+}
+gamepad_trigger {
+  input: GAMEPAD_RTRIGGER
+  action: "action"
+}
+touch_trigger {
+  input: TOUCH_MULTI
+  action: "mouse_btn_left"
+}

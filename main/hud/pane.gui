@@ -1,0 +1,17 @@
+textures {
+  name: "button"
+  texture: "/assets/sprites/button/button.atlas"
+}
+nodes {
+  scale {
+    x: 5.0
+    y: 5.0
+  }
+  type: TYPE_BOX
+  texture: "button/empty"
+  id: "pane"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+}
+material: "/builtins/materials/gui.material"
+adjust_reference: ADJUST_REFERENCE_PARENT
